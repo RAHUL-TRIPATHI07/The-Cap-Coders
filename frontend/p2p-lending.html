@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeMaster Pro - P2P Lending</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/p2p.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="p2p-header">
+        <div class="header-container">
+            <div class="nav-section">
+                <button onclick="window.location.href='trading.html'" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Trading
+                </button>
+                <h1>P2P Lending Platform</h1>
+            </div>
+            <div class="user-section">
+                <span id="userBalance" class="balance">₹ 0.00</span>
+                <img src="https://ui-avatars.com/api/?name=User&background=4CAF50&color=fff" alt="User" class="user-avatar">
+            </div>
+        </div>
+    </header>
+
+    <!-- P2P Overview -->
+    <section class="p2p-overview">
+        <div class="overview-card">
+            <i class="fas fa-hand-holding-usd"></i>
+            <div class="overview-content">
+                <h3>Total Lent</h3>
+                <span class="value" id="totalLent">₹ 0</span>
+            </div>
+        </div>
+        <div class="overview-card">
+            <i class="fas fa-percentage"></i>
+            <div class="overview-content">
+                <h3>Average Interest Rate</h3>
+                <span class="value" id="avgInterest">0%</span>
+            </div>
+        </div>
+        <div class="overview-card">
+            <i class="fas fa-coins"></i>
+            <div class="overview-content">
+                <h3>Expected Returns</h3>
+                <span class="value" id="expectedReturns">₹ 0</span>
+            </div>
+        </div>
+        <div class="overview-card">
+            <i class="fas fa-users"></i>
+            <div class="overview-content">
+                <h3>Active Loans</h3>
+                <span class="value" id="activeLoans">0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="p2p-main">
+        <!-- User Type Selection -->
+        <div class="user-type-selection">
+            <h2>Choose Your Role</h2>
+            <div class="role-cards">
+                <div class="role-card lender" onclick="selectRole('lender')">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h3>I want to Lend</h3>
+                    <p>Earn attractive returns by lending money to verified borrowers</p>
+                    <ul>
+                        <li>Returns up to 12-18% p.a.</li>
+                        <li>Choose borrowers based on risk profile</li>
+                        <li>Diversify across multiple loans</li>
+                        <li>Monthly EMI returns</li>
+                    </ul>
+                    <button class="role-btn">Start Lending</button>
+                </div>
+                
+                <div class="role-card borrower" onclick="selectRole('borrower')">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <h3>I want to Borrow</h3>
+                    <p>Get quick loans at competitive interest rates</p>
+                    <ul>
+                        <li>Quick approval process</li>
+                        <li>Competitive interest rates</li>
+                        <li>Flexible tenure options</li>
+                        <li>No hidden charges</li>
+                    </ul>
+                    <button class="role-btn">Apply for Loan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lender Section -->
+        <div id="lenderSection" class="p2p-section" style="display: none;">
+            <h2>Create Lending Offer</h2>
+            
+            <!-- Lending Form -->
+            <div class="lending-form-container">
+                <form id="lendingForm" class="p2p-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Principal Amount (₹)</label>
+                            <input type="number" id="principalAmount" min="10000" step="1000" required>
+                            <small>Minimum: ₹10,000</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Interest Rate (% p.a.)</label>
+                            <input type="number" id="interestRate" min="8" max="24" step="0.5" required>
+                            <small>8% - 24% per annum</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Loan Tenure (Months)</label>
+                            <select id="tenureMonths" required>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                                <option value="18">18 Months</option>
+                                <option value="24">24 Months</option>
+                                <option value="36">36 Months</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Borrower Type</label>
+                            <select id="borrowerType">
+                                <option value="all">All Verified Borrowers</option>
+                                <option value="salaried">Salaried (Low Risk)</option>
+                                <option value="business">Business Owners (Medium Risk)</option>
+                                <option value="student">Students (Higher Risk)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Minimum Borrower Salary (₹)</label>
+                            <input type="number" id="minSalary" min="15000" step="5000" value="25000">
+                        </div>
+                        <div class="form-group">
+                            <label>Loan Purpose Preference</label>
+                            <select id="loanPurpose">
+                                <option value="any">Any Purpose</option>
+                                <option value="education">Education</option>
+                                <option value="medical">Medical</option>
+                                <option value="business">Business Expansion</option>
+                                <option value="personal">Personal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- EMI Calculator -->
+                    <div class="emi-calculator">
+                        <h3>EMI Calculator</h3>
+                        <div class="emi-details">
+                            <div class="emi-item">
+                                <span>Monthly EMI</span>
+                                <span id="monthlyEMI">₹ 0</span>
+                            </div>
+                            <div class="emi-item">
+                                <span>Total Interest</span>
+                                <span id="totalInterest">₹ 0</span>
+                            </div>
+                            <div class="emi-item">
+                                <span>Total Amount</span>
+                                <span id="totalAmount">₹ 0</span>
+                            </div>
+                            <div class="emi-item">
+                                <span>Effective Return</span>
+                                <span id="effectiveReturn">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Create Lending Offer</button>
+                </form>
+            </div>
+
+            <!-- Active Lending Offers -->
+            <div class="active-offers">
+                <h3>Your Active Lending Offers</h3>
+                <div class="offers-grid" id="lendingOffers">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Borrower Section -->
+        <div id="borrowerSection" class="p2p-section" style="display: none;">
+            <h2>Apply for P2P Loan</h2>
+            
+            <!-- Borrowing Form -->
+            <div class="borrowing-form-container">
+                <form id="borrowingForm" class="p2p-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Loan Amount Required (₹)</label>
+                            <input type="number" id="loanAmount" min="10000" step="1000" required>
+                            <small>₹10,000 - ₹5,00,000</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Tenure (Months)</label>
+                            <select id="loanTenure" required>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                                <option value="18">18 Months</option>
+                                <option value="24">24 Months</option>
+                                <option value="36">36 Months</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Monthly Income (₹)</label>
+                            <input type="number" id="monthlyIncome" min="15000" step="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Employment Type</label>
+                            <select id="employmentType" required>
+                                <option value="salaried">Salaried</option>
+                                <option value="self-employed">Self Employed</option>
+                                <option value="business">Business Owner</option>
+                                <option value="professional">Professional</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Loan Purpose</label>
+                            <select id="borrowPurpose" required>
+                                <option value="education">Education</option>
+                                <option value="medical">Medical Emergency</option>
+                                <option value="wedding">Wedding</option>
+                                <option value="business">Business Expansion</option>
+                                <option value="debt">Debt Consolidation</option>
+                                <option value="personal">Personal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Credit Score (Optional)</label>
+                            <input type="number" id="creditScore" min="300" max="900" placeholder="e.g., 750">
+                        </div>
+                    </div>
+
+                    <!-- Loan Eligibility Check -->
+                    <div class="eligibility-check">
+                        <h3>Eligibility & EMI Details</h3>
+                        <div class="eligibility-details">
+                            <div class="eligibility-item">
+                                <span>Max Eligible Amount</span>
+                                <span id="maxEligible">₹ 0</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span>Expected Interest Rate</span>
+                                <span id="expectedRate">0%</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span>Monthly EMI</span>
+                                <span id="borrowerEMI">₹ 0</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span>Total Payable</span>
+                                <span id="totalPayable">₹ 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Submit Loan Application</button>
+                </form>
+            </div>
+
+            <!-- Available Lenders -->
+            <div class="available-lenders">
+                <h3>Available Lenders</h3>
+                <div class="lenders-grid" id="availableLenders">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Marketplace Section -->
+        <div class="marketplace-section">
+            <h2>P2P Lending Marketplace</h2>
+            
+            <!-- Statistics -->
+            <div class="marketplace-stats">
+                <div class="stat-card">
+                    <h4>Total Loans Disbursed</h4>
+                    <span>₹ 2.5 Cr</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Lenders</h4>
+                    <span>1,250</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Borrowers</h4>
+                    <span>3,450</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Average Default Rate</h4>
+                    <span>2.3%</span>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="recent-transactions">
+                <h3>Recent P2P Transactions</h3>
+                <div class="transactions-list" id="recentP2PTransactions">
+                    <div class="transaction-item">
+                        <span class="transaction-type">Loan Disbursed</span>
+                        <span class="transaction-amount">₹ 50,000</span>
+                        <span class="transaction-rate">12.5% p.a.</span>
+                        <span class="transaction-time">2 mins ago</span>
+                    </div>
+                    <div class="transaction-item">
+                        <span class="transaction-type">EMI Received</span>
+                        <span class="transaction-amount">₹ 8,750</span>
+                        <span class="transaction-rate">14% p.a.</span>
+                        <span class="transaction-time">15 mins ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSuccessModal()">&times;</span>
+            <i class="fas fa-check-circle success-icon"></i>
+            <h2 id="successTitle">Success!</h2>
+            <p id="successMessage">Your request has been processed successfully.</p>
+            <button onclick="closeSuccessModal()" class="ok-btn">OK</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/p2p.js"></script>
+</body>
+</html>

@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Platform Integration Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .test-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .test-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .test-item button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .test-item button:hover {
+            background: #764ba2;
+        }
+        
+        .status {
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .result-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f1f3f5;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        .master-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .master-controls button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 0 10px;
+            transition: transform 0.3s;
+        }
+        
+        .master-controls button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .summary h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Trading Platform - Full Integration Test Suite</h1>
+        
+        <div class="master-controls">
+            <button onclick="runAllTests()">🚀 Run All Tests</button>
+            <button onclick="resetTests()">🔄 Reset All</button>
+            <button onclick="downloadReport()">📥 Download Report</button>
+        </div>
+        
+        <div class="test-grid">
+            <!-- Authentication Tests -->
+            <div class="test-card">
+                <h2>🔐 Authentication</h2>
+                <div class="test-item">
+                    <span>Backend Connection</span>
+                    <button onclick="testConnection()">Test</button>
+                    <span id="status-connection" class="status pending">Pending</span>
+                </div>
+                <div id="result-connection" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>User Registration</span>
+                    <button onclick="testRegistration()">Test</button>
+                    <span id="status-registration" class="status pending">Pending</span>
+                </div>
+                <div id="result-registration" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>User Login</span>
+                    <button onclick="testLogin()">Test</button>
+                    <span id="status-login" class="status pending">Pending</span>
+                </div>
+                <div id="result-login" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Profile Access</span>
+                    <button onclick="testProfile()">Test</button>
+                    <span id="status-profile" class="status pending">Pending</span>
+                </div>
+                <div id="result-profile" class="result-box"></div>
+            </div>
+            
+            <!-- Trading Tests -->
+            <div class="test-card">
+                <h2>📈 Trading</h2>
+                <div class="test-item">
+                    <span>Fetch Stocks List</span>
+                    <button onclick="testStocksList()">Test</button>
+                    <span id="status-stocks" class="status pending">Pending</span>
+                </div>
+                <div id="result-stocks" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Stock Details</span>
+                    <button onclick="testStockDetail()">Test</button>
+                    <span id="status-stock-detail" class="status pending">Pending</span>
+                </div>
+                <div id="result-stock-detail" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Buy Stock</span>
+                    <button onclick="testBuyStock()">Test</button>
+                    <span id="status-buy" class="status pending">Pending</span>
+                </div>
+                <div id="result-buy" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Sell Stock</span>
+                    <button onclick="testSellStock()">Test</button>
+                    <span id="status-sell" class="status pending">Pending</span>
+                </div>
+                <div id="result-sell" class="result-box"></div>
+            </div>
+            
+            <!-- Portfolio Tests -->
+            <div class="test-card">
+                <h2>💼 Portfolio</h2>
+                <div class="test-item">
+                    <span>Portfolio Summary</span>
+                    <button onclick="testPortfolioSummary()">Test</button>
+                    <span id="status-portfolio" class="status pending">Pending</span>
+                </div>
+                <div id="result-portfolio" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Holdings</span>
+                    <button onclick="testHoldings()">Test</button>
+                    <span id="status-holdings" class="status pending">Pending</span>
+                </div>
+                <div id="result-holdings" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Transactions</span>
+                    <button onclick="testTransactions()">Test</button>
+                    <span id="status-transactions" class="status pending">Pending</span>
+                </div>
+                <div id="result-transactions" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Performance</span>
+                    <button onclick="testPerformance()">Test</button>
+                    <span id="status-performance" class="status pending">Pending</span>
+                </div>
+                <div id="result-performance" class="result-box"></div>
+            </div>
+            
+            <!-- Analysis Tests -->
+            <div class="test-card">
+                <h2>📊 Analysis</h2>
+                <div class="test-item">
+                    <span>Market Overview</span>
+                    <button onclick="testMarketOverview()">Test</button>
+                    <span id="status-market" class="status pending">Pending</span>
+                </div>
+                <div id="result-market" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Technical Analysis</span>
+                    <button onclick="testTechnicalAnalysis()">Test</button>
+                    <span id="status-technical" class="status pending">Pending</span>
+                </div>
+                <div id="result-technical" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Recommendations</span>
+                    <button onclick="testRecommendations()">Test</button>
+                    <span id="status-recommendations" class="status pending">Pending</span>
+                </div>
+                <div id="result-recommendations" class="result-box"></div>
+                
+                <div class="test-item">
+                    <span>Risk Analysis</span>
+                    <button onclick="testRiskAnalysis()">Test</button>
+                    <span id="status-risk" class="status pending">Pending</span>
+                </div>
+                <div id="result-risk" class="result-box"></div>
+            </div>
+        </div>
+        
+        <div class="summary">
+            <h3>Test Summary</h3>
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <div class="value" id="total-tests">0</div>
+                    <div class="label">Total Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="passed-tests">0</div>
+                    <div class="label">Passed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="failed-tests">0</div>
+                    <div class="label">Failed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="pending-tests">16</div>
+                    <div class="label">Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let accessToken = null;
+        let testResults = {};
+        let testUser = null;
+        
+        // Test functions
+        async function testConnection() {
+            const testName = 'connection';
+            try {
+                const response = await fetch('http://127.0.0.1:5000/');
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'running') {
+                    updateTestStatus(testName, 'success', `Connected! API Version: ${data.version}`);
+                } else {
+                    updateTestStatus(testName, 'error', 'Connection failed');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testRegistration() {
+            const testName = 'registration';
+            try {
+                testUser = {
+                    username: `test_${Date.now()}`,
+                    email: `test_${Date.now()}@example.com`,
+                    password: 'Test123!@#',
+                    confirmPassword: 'Test123!@#',
+                    full_name: 'Test User',
+                    fullName: 'Test User'
+                };
+                
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testUser)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    accessToken = data.access_token;
+                    updateTestStatus(testName, 'success', `User created: ${testUser.username}`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || data.errors?.join(', ') || 'Registration failed');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testLogin() {
+            const testName = 'login';
+            try {
+                if (!testUser) {
+                    updateTestStatus(testName, 'error', 'Please run registration test first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: testUser.username,
+                        password: testUser.password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    accessToken = data.access_token;
+                    updateTestStatus(testName, 'success', 'Login successful');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Login failed');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testProfile() {
+            const testName = 'profile';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', `Profile loaded for: ${data.profile.username}`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load profile');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testStocksList() {
+            const testName = 'stocks';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/trading/stocks`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', `Loaded ${data.stocks?.length || 0} stocks`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load stocks');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testStockDetail() {
+            const testName = 'stock-detail';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/trading/stocks/RELIANCE.NS`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', `Stock details loaded: ${data.stock?.symbol}`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load stock details');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testBuyStock() {
+            const testName = 'buy';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/trading/buy`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        symbol: 'RELIANCE.NS',
+                        quantity: 1,
+                        trade_type: 'DELIVERY'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', 'Buy order placed successfully');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Buy order failed');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testSellStock() {
+            const testName = 'sell';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/trading/sell`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        symbol: 'RELIANCE.NS',
+                        quantity: 1,
+                        trade_type: 'DELIVERY'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', 'Sell order placed successfully');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Sell order failed');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testPortfolioSummary() {
+            const testName = 'portfolio';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/portfolio/summary`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    updateTestStatus(testName, 'success', 'Portfolio summary loaded');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load portfolio');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testHoldings() {
+            const testName = 'holdings';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/portfolio/holdings`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', `Holdings loaded: ${data.holdings?.length || 0} items`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load holdings');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testTransactions() {
+            const testName = 'transactions';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/portfolio/transactions`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', `Transactions loaded: ${data.transactions?.length || 0} items`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load transactions');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testPerformance() {
+            const testName = 'performance';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/portfolio/performance`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', 'Performance data loaded');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load performance');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testMarketOverview() {
+            const testName = 'market';
+            try {
+                const response = await fetch(`${API_BASE_URL}/analysis/market/overview`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', 'Market overview loaded');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load market data');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testTechnicalAnalysis() {
+            const testName = 'technical';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/technical/RELIANCE.NS`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', 'Technical analysis loaded');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load analysis');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testRecommendations() {
+            const testName = 'recommendations';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/recommendations`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', `Recommendations loaded: ${data.recommendations?.length || 0} items`);
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load recommendations');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testRiskAnalysis() {
+            const testName = 'risk';
+            try {
+                if (!accessToken) {
+                    updateTestStatus(testName, 'error', 'Please login first');
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/analysis/risk`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateTestStatus(testName, 'success', 'Risk analysis loaded');
+                } else {
+                    updateTestStatus(testName, 'error', data.message || 'Failed to load risk analysis');
+                }
+            } catch (error) {
+                updateTestStatus(testName, 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        // Helper functions
+        function updateTestStatus(testName, status, message) {
+            const statusElement = document.getElementById(`status-${testName}`);
+            const resultElement = document.getElementById(`result-${testName}`);
+            
+            statusElement.className = `status ${status}`;
+            statusElement.textContent = status === 'success' ? 'Passed' : status === 'error' ? 'Failed' : 'Pending';
+            
+            if (message) {
+                resultElement.textContent = message;
+                resultElement.classList.add('show');
+            }
+            
+            testResults[testName] = { status, message };
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            const total = Object.keys(testResults).length;
+            const passed = Object.values(testResults).filter(r => r.status === 'success').length;
+            const failed = Object.values(testResults).filter(r => r.status === 'error').length;
+            const pending = 16 - total;
+            
+            document.getElementById('total-tests').textContent = total;
+            document.getElementById('passed-tests').textContent = passed;
+            document.getElementById('failed-tests').textContent = failed;
+            document.getElementById('pending-tests').textContent = pending;
+        }
+        
+        async function runAllTests() {
+            // Run tests in sequence
+            await testConnection();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testRegistration();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testLogin();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testProfile();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testStocksList();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testStockDetail();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testBuyStock();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testPortfolioSummary();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testHoldings();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testTransactions();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testSellStock();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testPerformance();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testMarketOverview();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testTechnicalAnalysis();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testRecommendations();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testRiskAnalysis();
+        }
+        
+        function resetTests() {
+            testResults = {};
+            accessToken = null;
+            testUser = null;
+            
+            document.querySelectorAll('.status').forEach(el => {
+                el.className = 'status pending';
+                el.textContent = 'Pending';
+            });
+            
+            document.querySelectorAll('.result-box').forEach(el => {
+                el.textContent = '';
+                el.classList.remove('show');
+            });
+            
+            updateSummary();
+        }
+        
+        function downloadReport() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                results: testResults,
+                summary: {
+                    total: Object.keys(testResults).length,
+                    passed: Object.values(testResults).filter(r => r.status === 'success').length,
+                    failed: Object.values(testResults).filter(r => r.status === 'error').length
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `integration-test-report-${Date.now()}.json`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

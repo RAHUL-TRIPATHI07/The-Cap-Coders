@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TradePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradePro</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="trading.html" class="nav-item">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Trading</span>
+            </a>
+            <a href="portfolio.html" class="nav-item">
+                <i class="fas fa-briefcase"></i>
+                <span>Portfolio</span>
+            </a>
+            <a href="analysis.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analysis</span>
+            </a>
+            <a href="watchlist.html" class="nav-item">
+                <i class="fas fa-star"></i>
+                <span>Watchlist</span>
+            </a>
+            <a href="transactions.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Transactions</span>
+            </a>
+            <a href="p2p.html" class="nav-item">
+                <i class="fas fa-handshake"></i>
+                <span>P2P Lending</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search stocks, mutual funds...">
+            </div>
+            
+            <div class="topbar-right">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="userName">Loading...</span>
+                        <span class="user-balance" id="userBalance">₹0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <h1 class="page-title">Dashboard</h1>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Account Balance</h3>
+                        <p class="stat-value" id="accountBalance">₹10,00,000</p>
+                        <span class="stat-change positive">Paper Money</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Invested</h3>
+                        <p class="stat-value" id="totalInvested">₹0</p>
+                        <span class="stat-change" id="investedChange">0%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Current Value</h3>
+                        <p class="stat-value" id="currentValue">₹0</p>
+                        <span class="stat-change" id="valueChange">0%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total P&L</h3>
+                        <p class="stat-value" id="totalPnL">₹0</p>
+                        <span class="stat-change" id="pnlChange">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Portfolio Performance</h3>
+                        <select class="time-selector">
+                            <option>1D</option>
+                            <option>1W</option>
+                            <option selected>1M</option>
+                            <option>3M</option>
+                            <option>1Y</option>
+                        </select>
+                    </div>
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Asset Allocation</h3>
+                    </div>
+                    <canvas id="allocationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Holdings Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>Top Holdings</h3>
+                    <a href="portfolio.html" class="view-all">View All →</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th>Quantity</th>
+                                <th>Avg Price</th>
+                                <th>Current Price</th>
+                                <th>P&L</th>
+                                <th>P&L %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdingsTable">
+                            <tr>
+                                <td colspan="8" class="text-center">No holdings yet. Start trading!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Market Overview -->
+            <div class="market-overview">
+                <h3>Market Overview</h3>
+                <div class="market-cards">
+                    <div class="market-card">
+                        <h4>NIFTY 50</h4>
+                        <p class="market-value">19,783.40</p>
+                        <span class="market-change positive">+147.20 (+0.75%)</span>
+                    </div>
+                    <div class="market-card">
+                        <h4>SENSEX</h4>
+                        <p class="market-value">66,988.44</p>
+                        <span class="market-change positive">+495.19 (+0.74%)</span>
+                    </div>
+                    <div class="market-card">
+                        <h4>BANK NIFTY</h4>
+                        <p class="market-value">44,532.00</p>
+                        <span class="market-change negative">-123.45 (-0.28%)</span>
+                    </div>
+                    <div class="market-card">
+                        <h4>NIFTY IT</h4>
+                        <p class="market-value">31,234.50</p>
+                        <span class="market-change positive">+234.50 (+0.76%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="window.location.href='trading.html'">
+                        <i class="fas fa-shopping-cart"></i>
+                        Buy Stocks
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='trading.html#mutual-funds'">
+                        <i class="fas fa-piggy-bank"></i>
+                        Invest in MF
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='trading.html#fd'">
+                        <i class="fas fa-lock"></i>
+                        Create FD
+                    </button>
+                    <button class="action-btn" onclick="window.location.href='analysis.html'">
+                        <i class="fas fa-chart-bar"></i>
+                        Analyze
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/dashboard_fixed.js"></script>
+    <style>
+        /* Fix chart container sizing */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            max-height: 350px;
+            overflow: hidden;
+            padding: 15px;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px !important;
+            width: 100% !important;
+        }
+        
+        canvas {
+            max-height: 300px !important;
+        }
+        
+        /* Prevent infinite scrolling */
+        .dashboard-content {
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+        
+        .metrics-grid,
+        .chart-grid {
+            margin-bottom: 20px;
+        }
+    </style>
+</body>
+</html>

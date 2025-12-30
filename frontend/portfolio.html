@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeMaster Pro - Portfolio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/portfolio.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="portfolio-header">
+        <div class="header-container">
+            <div class="nav-section">
+                <button onclick="window.location.href='dashboard.html'" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </button>
+                <h1>Portfolio Checker</h1>
+            </div>
+            <div class="user-section">
+                <span id="userBalance" class="balance">₹ 0.00</span>
+                <span id="portfolioValue" class="portfolio-value">Portfolio: ₹ 0.00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Portfolio Summary -->
+    <section class="portfolio-summary">
+        <div class="summary-card total-value">
+            <div class="card-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="card-content">
+                <span class="label">Total Investment</span>
+                <span class="value" id="totalInvestment">₹ 0</span>
+            </div>
+        </div>
+        <div class="summary-card current-value">
+            <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="card-content">
+                <span class="label">Current Value</span>
+                <span class="value" id="currentValue">₹ 0</span>
+            </div>
+        </div>
+        <div class="summary-card pnl">
+            <div class="card-icon">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="card-content">
+                <span class="label">Total P&L</span>
+                <span class="value" id="totalPnL">₹ 0</span>
+                <span class="percentage" id="pnlPercentage">0%</span>
+            </div>
+        </div>
+        <div class="summary-card rating">
+            <div class="card-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="card-content">
+                <span class="label">Portfolio Rating</span>
+                <div class="rating-display">
+                    <span class="rating-value" id="portfolioRating">-</span>
+                    <div class="rating-stars" id="ratingStars">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Tabs -->
+    <div class="portfolio-tabs">
+        <button class="tab-btn active" onclick="switchPortfolioTab('holdings')">
+            <i class="fas fa-briefcase"></i> Holdings
+        </button>
+        <button class="tab-btn" onclick="switchPortfolioTab('allocation')">
+            <i class="fas fa-chart-pie"></i> Allocation
+        </button>
+        <button class="tab-btn" onclick="switchPortfolioTab('performance')">
+            <i class="fas fa-chart-area"></i> Performance
+        </button>
+        <button class="tab-btn" onclick="switchPortfolioTab('transactions')">
+            <i class="fas fa-history"></i> Transactions
+        </button>
+        <button class="tab-btn" onclick="switchPortfolioTab('watchlist')">
+            <i class="fas fa-eye"></i> Watchlist
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="portfolio-main">
+        <!-- Holdings Tab -->
+        <div id="holdings" class="tab-content active">
+            <div class="holdings-header">
+                <h2>Your Holdings</h2>
+                <div class="holdings-controls">
+                    <select id="holdingsFilter" onchange="filterHoldings()">
+                        <option value="all">All Assets</option>
+                        <option value="STOCK">Stocks</option>
+                        <option value="MF">Mutual Funds</option>
+                        <option value="FD">Fixed Deposits</option>
+                        <option value="BOND">Bonds</option>
+                    </select>
+                    <button class="sort-btn" onclick="sortHoldings()">
+                        <i class="fas fa-sort"></i> Sort by P&L
+                    </button>
+                </div>
+            </div>
+            
+            <div class="holdings-grid" id="holdingsGrid">
+                <!-- Holdings will be dynamically loaded here -->
+            </div>
+
+            <!-- Top Performers -->
+            <div class="performers-section">
+                <div class="performers-card">
+                    <h3>Top Gainers</h3>
+                    <div class="performers-list" id="topGainers">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+                <div class="performers-card">
+                    <h3>Top Losers</h3>
+                    <div class="performers-list" id="topLosers">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Allocation Tab -->
+        <div id="allocation" class="tab-content">
+            <h2>Portfolio Allocation</h2>
+            
+            <div class="allocation-grid">
+                <!-- Asset Type Allocation -->
+                <div class="allocation-card">
+                    <h3>Asset Type Distribution</h3>
+                    <canvas id="assetTypeChart"></canvas>
+                    <div class="allocation-legend" id="assetTypeLegend">
+                        <!-- Dynamic legend -->
+                    </div>
+                </div>
+
+                <!-- Market Cap Allocation -->
+                <div class="allocation-card">
+                    <h3>Market Cap Distribution</h3>
+                    <canvas id="marketCapChart"></canvas>
+                    <div class="allocation-legend" id="marketCapLegend">
+                        <!-- Dynamic legend -->
+                    </div>
+                </div>
+
+                <!-- Sector Allocation -->
+                <div class="allocation-card">
+                    <h3>Sector Distribution</h3>
+                    <canvas id="sectorChart"></canvas>
+                    <div class="allocation-legend" id="sectorLegend">
+                        <!-- Dynamic legend -->
+                    </div>
+                </div>
+
+                <!-- Risk Distribution -->
+                <div class="allocation-card">
+                    <h3>Risk Distribution</h3>
+                    <div class="risk-meter">
+                        <div class="risk-scale">
+                            <div class="risk-pointer" id="riskPointer"></div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>Low</span>
+                            <span>Medium</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <div class="risk-breakdown" id="riskBreakdown">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations-section">
+                <h3>Portfolio Recommendations</h3>
+                <div class="recommendations-list" id="recommendations">
+                    <!-- Dynamic recommendations -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div id="performance" class="tab-content">
+            <h2>Portfolio Performance</h2>
+            
+            <!-- Performance Metrics -->
+            <div class="performance-metrics">
+                <div class="metric-card">
+                    <span class="metric-label">1 Day Return</span>
+                    <span class="metric-value" id="return1D">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">1 Week Return</span>
+                    <span class="metric-value" id="return1W">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">1 Month Return</span>
+                    <span class="metric-value" id="return1M">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">1 Year Return</span>
+                    <span class="metric-value" id="return1Y">-</span>
+                </div>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="performance-chart-container">
+                <div class="chart-header">
+                    <h3>Portfolio Value Over Time</h3>
+                    <div class="period-selector">
+                        <button class="period-btn active" onclick="changePerformancePeriod('1M')">1M</button>
+                        <button class="period-btn" onclick="changePerformancePeriod('3M')">3M</button>
+                        <button class="period-btn" onclick="changePerformancePeriod('6M')">6M</button>
+                        <button class="period-btn" onclick="changePerformancePeriod('1Y')">1Y</button>
+                        <button class="period-btn" onclick="changePerformancePeriod('ALL')">ALL</button>
+                    </div>
+                </div>
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <!-- Year Performance Summary -->
+            <div class="year-summary">
+                <h3>365 Days Performance Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="label">Total Invested</span>
+                        <span class="value" id="yearInvested">₹ 0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Total Returns</span>
+                        <span class="value" id="yearReturns">₹ 0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Realized P&L</span>
+                        <span class="value" id="realizedPnL">₹ 0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Unrealized P&L</span>
+                        <span class="value" id="unrealizedPnL">₹ 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div id="transactions" class="tab-content">
+            <div class="transactions-header">
+                <h2>Transaction History</h2>
+                <div class="transaction-filters">
+                    <select id="transactionType" onchange="filterTransactions()">
+                        <option value="all">All Transactions</option>
+                        <option value="BUY">Buy Orders</option>
+                        <option value="SELL">Sell Orders</option>
+                    </select>
+                    <select id="transactionAsset" onchange="filterTransactions()">
+                        <option value="all">All Assets</option>
+                        <option value="STOCK">Stocks</option>
+                        <option value="MF">Mutual Funds</option>
+                        <option value="FD">Fixed Deposits</option>
+                    </select>
+                    <input type="date" id="transactionDate" onchange="filterTransactions()">
+                </div>
+            </div>
+            
+            <div class="transactions-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Asset</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsBody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button onclick="previousPage()">Previous</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button onclick="nextPage()">Next</button>
+            </div>
+        </div>
+
+        <!-- Watchlist Tab -->
+        <div id="watchlist" class="tab-content">
+            <div class="watchlist-header">
+                <h2>Your Watchlist</h2>
+                <button class="add-watchlist-btn" onclick="showAddWatchlistModal()">
+                    <i class="fas fa-plus"></i> Add to Watchlist
+                </button>
+            </div>
+            
+            <div class="watchlist-grid" id="watchlistGrid">
+                <!-- Watchlist items will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Add to Watchlist Modal -->
+    <div id="watchlistModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeWatchlistModal()">&times;</span>
+            <h2>Add to Watchlist</h2>
+            <form id="watchlistForm">
+                <div class="form-group">
+                    <label>Symbol</label>
+                    <input type="text" id="watchlistSymbol" placeholder="e.g., RELIANCE" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Price (Optional)</label>
+                    <input type="number" id="targetPrice" placeholder="Enter target price">
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="watchlistNotes" placeholder="Add your notes"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Add to Watchlist</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading portfolio...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/portfolio.js"></script>
+    <script>
+        // Initialize portfolio on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePortfolio();
+        });
+    </script>
+</body>
+</html>

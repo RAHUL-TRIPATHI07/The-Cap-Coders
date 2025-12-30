@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Trading Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/transactions.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h2>TradePro</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="trading.html"><i class="fas fa-exchange-alt"></i><span>Trading</span></a></li>
+                <li><a href="portfolio.html"><i class="fas fa-briefcase"></i><span>Portfolio</span></a></li>
+                <li><a href="analysis.html"><i class="fas fa-chart-bar"></i><span>Analysis</span></a></li>
+                <li class="active"><a href="transactions.html"><i class="fas fa-history"></i><span>Transactions</span></a></li>
+                <li><a href="watchlist.html"><i class="fas fa-star"></i><span>Watchlist</span></a></li>
+                <li><a href="p2p.html"><i class="fas fa-users"></i><span>P2P Lending</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchTransactions" placeholder="Search transactions..." onkeyup="searchTransactions()">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/40" alt="User" id="userAvatar">
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Content -->
+        <div class="content-area">
+            <div class="page-header">
+                <h1>Transaction History</h1>
+                <div class="header-actions">
+                    <button class="btn-export" onclick="exportTransactions()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn-refresh" onclick="refreshTransactions()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="transaction-filters">
+                <div class="filter-group">
+                    <label>Type</label>
+                    <select id="typeFilter" onchange="filterTransactions()">
+                        <option value="all">All Types</option>
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                        <option value="deposit">Deposit</option>
+                        <option value="withdrawal">Withdrawal</option>
+                        <option value="dividend">Dividend</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Asset</label>
+                    <select id="assetFilter" onchange="filterTransactions()">
+                        <option value="all">All Assets</option>
+                        <option value="stocks">Stocks</option>
+                        <option value="mutual-funds">Mutual Funds</option>
+                        <option value="bonds">Bonds</option>
+                        <option value="fd">Fixed Deposits</option>
+                        <option value="p2p">P2P Lending</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date Range</label>
+                    <input type="date" id="startDate" onchange="filterTransactions()">
+                    <span>to</span>
+                    <input type="date" id="endDate" onchange="filterTransactions()">
+                </div>
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="statusFilter" onchange="filterTransactions()">
+                        <option value="all">All Status</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button class="btn-clear" onclick="clearFilters()">Clear Filters</button>
+            </div>
+
+            <!-- Transaction Statistics -->
+            <div class="transaction-stats">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Buy</p>
+                        <h3 class="stat-value" id="totalBuy">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Sell</p>
+                        <h3 class="stat-value" id="totalSell">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Transactions</p>
+                        <h3 class="stat-value" id="totalTransactions">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Charges Paid</p>
+                        <h3 class="stat-value" id="totalCharges">₹0.00</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="transactions-table-container">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTransactions('date')">Date <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTransactions('type')">Type <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTransactions('asset')">Asset <i class="fas fa-sort"></i></th>
+                            <th>Symbol</th>
+                            <th onclick="sortTransactions('quantity')">Quantity <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTransactions('price')">Price <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTransactions('amount')">Amount <i class="fas fa-sort"></i></th>
+                            <th>Charges</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody">
+                        <tr>
+                            <td colspan="10" class="loading">Loading transactions...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="page-btn" onclick="previousPage()" id="prevBtn">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <div class="page-info">
+                    Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                </div>
+                <button class="page-btn" onclick="nextPage()" id="nextBtn">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Details Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTransactionModal()">&times;</span>
+            <h2>Transaction Details</h2>
+            <div id="transactionDetails" class="transaction-details">
+                <!-- Details will be populated dynamically -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="downloadReceipt()">
+                    <i class="fas fa-download"></i> Download Receipt
+                </button>
+                <button class="btn-primary" onclick="closeTransactionModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/transactions.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/transactions.js"></script>
+    <script src="../js/page_fixes.js"></script>
+</body>
+</html>

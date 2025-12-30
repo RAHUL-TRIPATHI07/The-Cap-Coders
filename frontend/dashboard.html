@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeMaster Pro - Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradeMaster Pro</span>
+            </div>
+            <nav class="top-nav">
+                <div class="user-info">
+                    <span id="userBalance" class="balance">₹ 0.00</span>
+                    <div class="user-menu">
+                        <img src="https://ui-avatars.com/api/?name=User&background=4CAF50&color=fff" alt="User" class="user-avatar">
+                        <span id="userName">User</span>
+                        <i class="fas fa-chevron-down"></i>
+                        <div class="dropdown-menu">
+                            <a href="#" onclick="viewProfile()"><i class="fas fa-user"></i> Profile</a>
+                            <a href="#" onclick="showSettings()"><i class="fas fa-cog"></i> Settings</a>
+                            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-content">
+                <h1>Welcome back, <span id="userFullName">Trader</span>!</h1>
+                <p>What would you like to do today?</p>
+            </div>
+            <div class="market-summary">
+                <div class="market-index">
+                    <span class="index-name">NIFTY 50</span>
+                    <span class="index-value" id="niftyValue">18,250.32</span>
+                    <span class="index-change positive">+125.45 (+0.69%)</span>
+                </div>
+                <div class="market-index">
+                    <span class="index-name">SENSEX</span>
+                    <span class="index-value" id="sensexValue">61,750.60</span>
+                    <span class="index-change positive">+380.21 (+0.62%)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Features Grid -->
+        <section class="features-grid">
+            <!-- Trading Card -->
+            <div class="feature-card trading-card" onclick="navigateToTrading()">
+                <div class="card-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="card-content">
+                    <h2>Trading</h2>
+                    <p>Trade stocks, mutual funds, bonds, FDs, and P2P lending</p>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <span class="stat-label">Today's Trades</span>
+                            <span class="stat-value" id="todayTrades">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Open Positions</span>
+                            <span class="stat-value" id="openPositions">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <span>Start Trading</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Analysis Card -->
+            <div class="feature-card analysis-card" onclick="navigateToAnalysis()">
+                <div class="card-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="card-content">
+                    <h2>Analysis</h2>
+                    <p>Analyze assets, compare investments, and get insights</p>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <span class="stat-label">Assets Tracked</span>
+                            <span class="stat-value" id="assetsTracked">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Reports Generated</span>
+                            <span class="stat-value" id="reportsGenerated">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <span>View Analysis</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Portfolio Card -->
+            <div class="feature-card portfolio-card" onclick="navigateToPortfolio()">
+                <div class="card-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="card-content">
+                    <h2>Portfolio Checker</h2>
+                    <p>Track your investments, P&L, and portfolio performance</p>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <span class="stat-label">Total P&L</span>
+                            <span class="stat-value" id="totalPnL">₹0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Portfolio Value</span>
+                            <span class="stat-value" id="portfolioValue">₹0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <span>View Portfolio</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="actions-grid">
+                <button class="quick-action-btn" onclick="quickBuyStock()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Buy Stock</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickSellStock()">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Sell Stock</span>
+                </button>
+                <button class="quick-action-btn" onclick="startSIP()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Start SIP</span>
+                </button>
+                <button class="quick-action-btn" onclick="createFD()">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span>Create FD</span>
+                </button>
+                <button class="quick-action-btn" onclick="viewWatchlist()">
+                    <i class="fas fa-eye"></i>
+                    <span>Watchlist</span>
+                </button>
+                <button class="quick-action-btn" onclick="viewReports()">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="recent-activity">
+            <h3>Recent Activity</h3>
+            <div class="activity-list" id="activityList">
+                <div class="activity-item">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No recent activity</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        // Initialize dashboard on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+        });
+    </script>
+</body>
+</html>

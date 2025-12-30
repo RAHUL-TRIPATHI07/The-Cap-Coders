@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading - TradePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/trading.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation (Same as Dashboard) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradePro</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="trading.html" class="nav-item active">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Trading</span>
+            </a>
+            <a href="portfolio.html" class="nav-item">
+                <i class="fas fa-briefcase"></i>
+                <span>Portfolio</span>
+            </a>
+            <a href="analysis.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analysis</span>
+            </a>
+            <a href="watchlist.html" class="nav-item">
+                <i class="fas fa-star"></i>
+                <span>Watchlist</span>
+            </a>
+            <a href="transactions.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Transactions</span>
+            </a>
+            <a href="p2p.html" class="nav-item">
+                <i class="fas fa-handshake"></i>
+                <span>P2P Lending</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchStock" placeholder="Search stocks, mutual funds..." onkeyup="searchAssets(this.value)">
+            </div>
+            
+            <div class="topbar-right">
+                <div class="balance-display">
+                    <span>Balance:</span>
+                    <strong id="accountBalance">₹0</strong>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="userName">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Content -->
+        <div class="trading-content">
+            <h1 class="page-title">Trading Platform</h1>
+            
+            <!-- Asset Type Tabs -->
+            <div class="asset-tabs">
+                <button class="tab-btn active" onclick="switchAssetType('stocks')">
+                    <i class="fas fa-chart-line"></i> Stocks
+                </button>
+                <button class="tab-btn" onclick="switchAssetType('mutual-funds')">
+                    <i class="fas fa-piggy-bank"></i> Mutual Funds
+                </button>
+                <button class="tab-btn" onclick="switchAssetType('fd')">
+                    <i class="fas fa-lock"></i> Fixed Deposits
+                </button>
+                <button class="tab-btn" onclick="switchAssetType('bonds')">
+                    <i class="fas fa-certificate"></i> Bonds
+                </button>
+            </div>
+
+            <!-- Stocks Section -->
+            <div id="stocks-section" class="asset-section active">
+                <div class="section-header">
+                    <h2>Stocks Trading</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterStocks('all')">All</button>
+                        <button class="filter-btn" onclick="filterStocks('nifty50')">Nifty 50</button>
+                        <button class="filter-btn" onclick="filterStocks('tech')">Technology</button>
+                        <button class="filter-btn" onclick="filterStocks('banking')">Banking</button>
+                    </div>
+                </div>
+
+                <!-- Recommended Stocks -->
+                <div class="recommended-section">
+                    <h3>Recommended Stocks</h3>
+                    <div class="stock-cards" id="recommendedStocks">
+                        <!-- Stock cards will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- All Stocks List -->
+                <div class="stocks-list-section">
+                    <h3>All Stocks</h3>
+                    <div class="table-responsive">
+                        <table class="stocks-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Change</th>
+                                    <th>Change %</th>
+                                    <th>Volume</th>
+                                    <th>Market Cap</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stocksTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center">Loading stocks...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mutual Funds Section -->
+            <div id="mutual-funds-section" class="asset-section">
+                <div class="section-header">
+                    <h2>Mutual Funds</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active">All</button>
+                        <button class="filter-btn">Equity</button>
+                        <button class="filter-btn">Debt</button>
+                        <button class="filter-btn">Hybrid</button>
+                    </div>
+                </div>
+
+                <div class="mf-cards" id="mutualFundsList">
+                    <!-- Mutual fund cards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Fixed Deposits Section -->
+            <div id="fd-section" class="asset-section">
+                <div class="section-header">
+                    <h2>Fixed Deposits</h2>
+                </div>
+
+                <div class="fd-rates-grid" id="fdRatesList">
+                    <!-- FD rates will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Bonds Section -->
+            <div id="bonds-section" class="asset-section">
+                <div class="section-header">
+                    <h2>Bonds</h2>
+                </div>
+
+                <div class="bonds-grid" id="bondsList">
+                    <!-- Bonds will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buy/Sell Modal -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTradeModal()">&times;</span>
+            <h2><span id="tradeAction">BUY</span> <span id="tradeSymbol">STOCK</span></h2>
+            <p id="tradeName">Stock Name</p>
+            
+            <div class="trade-details">
+                <div class="detail-row">
+                    <span>Current Price:</span>
+                    <strong id="tradePrice">₹0</strong>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tradeQuantity">Quantity</label>
+                    <input type="number" id="tradeQuantity" min="1" value="1" onchange="updateTradeTotal()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="orderType">Order Type</label>
+                    <select id="orderType">
+                        <option value="market">Market Order</option>
+                        <option value="limit">Limit Order</option>
+                    </select>
+                </div>
+                
+                <div class="detail-row total">
+                    <span>Total Amount:</span>
+                    <strong id="tradeTotal">₹0</strong>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="tradeActionBtn" class="btn-buy" onclick="executeTrade()">BUY</button>
+                <button class="btn-cancel" onclick="closeTradeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="../js/auth.js"></script>
+    <script src="../js/trading_complete.js"></script>
+    <script>
+        // Update trade total on quantity change
+        function updateTradeTotal() {
+            const modal = document.getElementById('tradeModal');
+            const quantity = document.getElementById('tradeQuantity').value || 0;
+            const price = parseFloat(modal.dataset.price) || 0;
+            const total = quantity * price;
+            document.getElementById('tradeTotal').textContent = `₹${total.toFixed(2)}`;
+        }
+    </script>

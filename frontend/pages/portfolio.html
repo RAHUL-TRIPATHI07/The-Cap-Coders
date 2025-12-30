@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - Trading Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/portfolio.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h2>TradePro</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="trading.html"><i class="fas fa-exchange-alt"></i><span>Trading</span></a></li>
+                <li class="active"><a href="portfolio.html"><i class="fas fa-briefcase"></i><span>Portfolio</span></a></li>
+                <li><a href="analysis.html"><i class="fas fa-chart-bar"></i><span>Analysis</span></a></li>
+                <li><a href="transactions.html"><i class="fas fa-history"></i><span>Transactions</span></a></li>
+                <li><a href="watchlist.html"><i class="fas fa-star"></i><span>Watchlist</span></a></li>
+                <li><a href="p2p.html"><i class="fas fa-users"></i><span>P2P Lending</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search stocks, funds, etc...">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/40" alt="User" id="userAvatar">
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portfolio Content -->
+        <div class="content-area">
+            <div class="page-header">
+                <h1>My Portfolio</h1>
+                <div class="header-actions">
+                    <button class="btn-export" onclick="exportPortfolio()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn-refresh" onclick="refreshPortfolio()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="portfolio-summary">
+                <div class="summary-card total-value">
+                    <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="card-content">
+                        <p class="card-label">Total Portfolio Value</p>
+                        <h3 class="card-value" id="totalValue">₹0.00</h3>
+                        <span class="card-change positive" id="totalChange">+0.00%</span>
+                    </div>
+                </div>
+                <div class="summary-card invested">
+                    <div class="card-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div class="card-content">
+                        <p class="card-label">Total Invested</p>
+                        <h3 class="card-value" id="totalInvested">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="summary-card returns">
+                    <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="card-content">
+                        <p class="card-label">Total Returns</p>
+                        <h3 class="card-value" id="totalReturns">₹0.00</h3>
+                        <span class="card-change" id="returnsPercent">0.00%</span>
+                    </div>
+                </div>
+                <div class="summary-card day-change">
+                    <div class="card-icon"><i class="fas fa-calendar-day"></i></div>
+                    <div class="card-content">
+                        <p class="card-label">Day's Change</p>
+                        <h3 class="card-value" id="dayChange">₹0.00</h3>
+                        <span class="card-change" id="dayChangePercent">0.00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Tabs -->
+            <div class="portfolio-tabs">
+                <button class="tab-btn active" onclick="switchTab('holdings')">Holdings</button>
+                <button class="tab-btn" onclick="switchTab('allocation')">Asset Allocation</button>
+                <button class="tab-btn" onclick="switchTab('performance')">Performance</button>
+                <button class="tab-btn" onclick="switchTab('dividends')">Dividends</button>
+            </div>
+
+            <!-- Holdings Tab -->
+            <div id="holdings-tab" class="tab-content active">
+                <div class="holdings-filter">
+                    <select id="assetTypeFilter" onchange="filterHoldings()">
+                        <option value="all">All Assets</option>
+                        <option value="stocks">Stocks</option>
+                        <option value="mutual-funds">Mutual Funds</option>
+                        <option value="bonds">Bonds</option>
+                        <option value="fd">Fixed Deposits</option>
+                    </select>
+                    <input type="text" id="searchHoldings" placeholder="Search holdings..." onkeyup="searchHoldings()">
+                </div>
+
+                <div class="holdings-table-container">
+                    <table class="holdings-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th>Quantity</th>
+                                <th>Avg. Cost</th>
+                                <th>Current Price</th>
+                                <th>Current Value</th>
+                                <th>P&L</th>
+                                <th>P&L %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdingsTableBody">
+                            <tr>
+                                <td colspan="9" class="loading">Loading holdings...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Asset Allocation Tab -->
+            <div id="allocation-tab" class="tab-content">
+                <div class="allocation-container">
+                    <div class="allocation-chart">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="allocation-details">
+                        <h3>Asset Distribution</h3>
+                        <div id="allocationList" class="allocation-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Tab -->
+            <div id="performance-tab" class="tab-content">
+                <div class="performance-controls">
+                    <div class="time-range">
+                        <button class="range-btn" onclick="changeTimeRange('1D')">1D</button>
+                        <button class="range-btn" onclick="changeTimeRange('1W')">1W</button>
+                        <button class="range-btn active" onclick="changeTimeRange('1M')">1M</button>
+                        <button class="range-btn" onclick="changeTimeRange('3M')">3M</button>
+                        <button class="range-btn" onclick="changeTimeRange('6M')">6M</button>
+                        <button class="range-btn" onclick="changeTimeRange('1Y')">1Y</button>
+                        <button class="range-btn" onclick="changeTimeRange('ALL')">ALL</button>
+                    </div>
+                </div>
+                <div class="performance-chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <span class="metric-label">CAGR</span>
+                        <span class="metric-value" id="cagr">0.00%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Sharpe Ratio</span>
+                        <span class="metric-value" id="sharpeRatio">0.00</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Max Drawdown</span>
+                        <span class="metric-value" id="maxDrawdown">0.00%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Volatility</span>
+                        <span class="metric-value" id="volatility">0.00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dividends Tab -->
+            <div id="dividends-tab" class="tab-content">
+                <div class="dividends-summary">
+                    <div class="dividend-card">
+                        <h4>Total Dividends (This Year)</h4>
+                        <p class="dividend-amount">₹<span id="totalDividends">0.00</span></p>
+                    </div>
+                    <div class="dividend-card">
+                        <h4>Dividend Yield</h4>
+                        <p class="dividend-amount"><span id="dividendYield">0.00</span>%</p>
+                    </div>
+                </div>
+                <div class="dividends-table-container">
+                    <table class="dividends-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Stock</th>
+                                <th>Amount per Share</th>
+                                <th>Shares Held</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dividendsTableBody">
+                            <tr>
+                                <td colspan="6" class="no-data">No dividend data available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="sellModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSellModal()">&times;</span>
+            <h2>Sell Holding</h2>
+            <form id="sellForm">
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="text" id="sellStock" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Available Quantity</label>
+                    <input type="text" id="availableQty" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Quantity to Sell</label>
+                    <input type="number" id="sellQty" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Current Price</label>
+                    <input type="text" id="currentPrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Total Amount</label>
+                    <input type="text" id="totalAmount" readonly>
+                </div>
+                <button type="submit" class="btn-primary">Confirm Sell</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/portfolio.js"></script>
+</body>
+</html>

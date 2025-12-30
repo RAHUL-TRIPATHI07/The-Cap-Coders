@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Trading Platform</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/settings.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h2>TradePro</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="trading.html"><i class="fas fa-exchange-alt"></i><span>Trading</span></a></li>
+                <li><a href="portfolio.html"><i class="fas fa-briefcase"></i><span>Portfolio</span></a></li>
+                <li><a href="analysis.html"><i class="fas fa-chart-bar"></i><span>Analysis</span></a></li>
+                <li><a href="transactions.html"><i class="fas fa-history"></i><span>Transactions</span></a></li>
+                <li><a href="watchlist.html"><i class="fas fa-star"></i><span>Watchlist</span></a></li>
+                <li><a href="p2p.html"><i class="fas fa-users"></i><span>P2P Lending</span></a></li>
+                <li class="active"><a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h2>Account Settings</h2>
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/40" alt="User" id="userAvatar">
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="content-area">
+            <!-- Settings Tabs -->
+            <div class="settings-tabs">
+                <button class="tab-btn active" onclick="switchSettingsTab('profile')">
+                    <i class="fas fa-user"></i> Profile
+                </button>
+                <button class="tab-btn" onclick="switchSettingsTab('security')">
+                    <i class="fas fa-lock"></i> Security
+                </button>
+                <button class="tab-btn" onclick="switchSettingsTab('banking')">
+                    <i class="fas fa-university"></i> Banking
+                </button>
+                <button class="tab-btn" onclick="switchSettingsTab('notifications')">
+                    <i class="fas fa-bell"></i> Notifications
+                </button>
+                <button class="tab-btn" onclick="switchSettingsTab('preferences')">
+                    <i class="fas fa-sliders-h"></i> Preferences
+                </button>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile-tab" class="tab-content active">
+                <div class="settings-section">
+                    <h3>Personal Information</h3>
+                    <form id="profileForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="fullName" placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="email" placeholder="Enter your email">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="phone" placeholder="Enter your phone number">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="dob">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Address</label>
+                                <textarea id="address" rows="3" placeholder="Enter your address"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Changes</button>
+                    </form>
+                </div>
+
+                <div class="settings-section">
+                    <h3>KYC Information</h3>
+                    <div class="kyc-status">
+                        <div class="status-item">
+                            <span>PAN Card</span>
+                            <span class="status verified"><i class="fas fa-check-circle"></i> Verified</span>
+                        </div>
+                        <div class="status-item">
+                            <span>Aadhaar Card</span>
+                            <span class="status pending"><i class="fas fa-clock"></i> Pending</span>
+                        </div>
+                        <div class="status-item">
+                            <span>Bank Account</span>
+                            <span class="status verified"><i class="fas fa-check-circle"></i> Verified</span>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="updateKYC()">Update KYC</button>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security-tab" class="tab-content">
+                <div class="settings-section">
+                    <h3>Change Password</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="currentPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Update Password</button>
+                    </form>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Two-Factor Authentication</h3>
+                    <div class="two-factor">
+                        <p>Add an extra layer of security to your account</p>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="twoFactorToggle">
+                            <label for="twoFactorToggle">Enable 2FA</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Login History</h3>
+                    <div class="login-history">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Device</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loginHistoryBody">
+                                <tr>
+                                    <td colspan="4">Loading login history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banking Tab -->
+            <div id="banking-tab" class="tab-content">
+                <div class="settings-section">
+                    <h3>Bank Accounts</h3>
+                    <div class="bank-accounts">
+                        <div class="bank-card">
+                            <div class="bank-info">
+                                <h4>HDFC Bank</h4>
+                                <p>Account: ****1234</p>
+                                <p>IFSC: HDFC0001234</p>
+                            </div>
+                            <div class="bank-actions">
+                                <span class="primary-badge">Primary</span>
+                                <button class="btn-small">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="addBankAccount()">
+                        <i class="fas fa-plus"></i> Add Bank Account
+                    </button>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Deposit & Withdrawal</h3>
+                    <div class="transaction-limits">
+                        <div class="limit-item">
+                            <span>Daily Deposit Limit</span>
+                            <span>₹5,00,000</span>
+                        </div>
+                        <div class="limit-item">
+                            <span>Daily Withdrawal Limit</span>
+                            <span>₹2,00,000</span>
+                        </div>
+                        <div class="limit-item">
+                            <span>Available Balance</span>
+                            <span class="balance">₹<span id="availableBalance">0.00</span></span>
+                        </div>
+                    </div>
+                    <div class="banking-actions">
+                        <button class="btn-primary" onclick="showDepositModal()">Deposit Funds</button>
+                        <button class="btn-secondary" onclick="showWithdrawModal()">Withdraw Funds</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notifications-tab" class="tab-content">
+                <div class="settings-section">
+                    <h3>Email Notifications</h3>
+                    <div class="notification-settings">
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <h4>Trade Confirmations</h4>
+                                <p>Receive email when trades are executed</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="tradeEmail" checked>
+                                <label for="tradeEmail"></label>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <h4>Price Alerts</h4>
+                                <p>Get notified when watchlist stocks hit target prices</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="priceEmail" checked>
+                                <label for="priceEmail"></label>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <h4>Market Updates</h4>
+                                <p>Daily market summary and insights</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="marketEmail">
+                                <label for="marketEmail"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Push Notifications</h3>
+                    <div class="notification-settings">
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <h4>Real-time Alerts</h4>
+                                <p>Instant notifications for important events</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="pushNotifications" checked>
+                                <label for="pushNotifications"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferences Tab -->
+            <div id="preferences-tab" class="tab-content">
+                <div class="settings-section">
+                    <h3>Trading Preferences</h3>
+                    <form id="preferencesForm">
+                        <div class="form-group">
+                            <label>Default Order Type</label>
+                            <select id="defaultOrderType">
+                                <option value="market">Market Order</option>
+                                <option value="limit">Limit Order</option>
+                                <option value="stop-loss">Stop Loss</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Default Trade Type</label>
+                            <select id="defaultTradeType">
+                                <option value="delivery">Delivery</option>
+                                <option value="intraday">Intraday</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Currency Display</label>
+                            <select id="currencyDisplay">
+                                <option value="INR">INR (₹)</option>
+                                <option value="USD">USD ($)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Preferences</button>
+                    </form>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Display Settings</h3>
+                    <div class="display-settings">
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select id="themeSelect" onchange="changeTheme()">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Language</label>
+                            <select id="languageSelect">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDepositModal()">&times;</span>
+            <h2>Deposit Funds</h2>
+            <form id="depositForm">
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="depositAmount" min="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select method</option>
+                        <option value="upi">UPI</option>
+                        <option value="netbanking">Net Banking</option>
+                        <option value="card">Debit/Credit Card</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Proceed to Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/page_fixes.js"></script>
+</body>
+</html>

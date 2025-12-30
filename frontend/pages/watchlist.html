@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist - Trading Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/watchlist.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h2>TradePro</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="trading.html"><i class="fas fa-exchange-alt"></i><span>Trading</span></a></li>
+                <li><a href="portfolio.html"><i class="fas fa-briefcase"></i><span>Portfolio</span></a></li>
+                <li><a href="analysis.html"><i class="fas fa-chart-bar"></i><span>Analysis</span></a></li>
+                <li><a href="transactions.html"><i class="fas fa-history"></i><span>Transactions</span></a></li>
+                <li class="active"><a href="watchlist.html"><i class="fas fa-star"></i><span>Watchlist</span></a></li>
+                <li><a href="p2p.html"><i class="fas fa-users"></i><span>P2P Lending</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchStock" placeholder="Search stocks to add..." onkeyup="searchStocksToAdd()">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/40" alt="User" id="userAvatar">
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watchlist Content -->
+        <div class="content-area">
+            <div class="page-header">
+                <h1>My Watchlist</h1>
+                <div class="header-actions">
+                    <button class="btn-add" onclick="showAddToWatchlistModal()">
+                        <i class="fas fa-plus"></i> Add Stock
+                    </button>
+                    <button class="btn-refresh" onclick="refreshWatchlist()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Watchlist Grid -->
+            <div class="watchlist-grid" id="watchlistGrid">
+                <!-- Watchlist items will be populated here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-star"></i>
+                <h3>Your watchlist is empty</h3>
+                <p>Start adding stocks to monitor their performance</p>
+                <button class="btn-primary" onclick="showAddToWatchlistModal()">Add Your First Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add to Watchlist Modal -->
+    <div id="addWatchlistModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddModal()">&times;</span>
+            <h2>Add to Watchlist</h2>
+            <form id="addWatchlistForm">
+                <div class="form-group">
+                    <label>Stock Symbol</label>
+                    <input type="text" id="stockSymbol" placeholder="e.g., TCS, RELIANCE" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Price (Optional)</label>
+                    <input type="number" id="targetPrice" placeholder="Enter target price">
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="notes" placeholder="Add any notes about this stock"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Add to Watchlist</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/page_fixes.js"></script>
+    <script src="../js/watchlist.js"></script>
+    <script>
+        // Initialize watchlist on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ensure container exists
+            if (!document.getElementById('watchlistContainer')) {
+                const container = document.createElement('div');
+                container.id = 'watchlistContainer';
+                const grid = document.getElementById('watchlistGrid');
+                const parent = document.querySelector('.content-area') || document.body;
+                if (grid && grid.parentNode) {
+                    grid.parentNode.insertBefore(container, grid);
+                    grid.remove();
+                } else {
+                    parent.appendChild(container);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

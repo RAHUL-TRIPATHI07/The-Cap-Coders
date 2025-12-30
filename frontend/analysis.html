@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeMaster Pro - Analysis</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/analysis.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="analysis-header">
+        <div class="header-container">
+            <div class="nav-section">
+                <button onclick="window.location.href='dashboard.html'" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </button>
+                <h1>Market Analysis</h1>
+            </div>
+            <div class="user-section">
+                <span id="userBalance" class="balance">₹ 0.00</span>
+                <img src="https://ui-avatars.com/api/?name=User&background=4CAF50&color=fff" alt="User" class="user-avatar">
+            </div>
+        </div>
+    </header>
+
+    <!-- Analysis Tabs -->
+    <div class="analysis-tabs">
+        <button class="tab-btn active" onclick="switchTab('asset-info')">
+            <i class="fas fa-info-circle"></i> Asset Info
+        </button>
+        <button class="tab-btn" onclick="switchTab('comparison')">
+            <i class="fas fa-balance-scale"></i> Asset Comparison
+        </button>
+        <button class="tab-btn" onclick="switchTab('market-overview')">
+            <i class="fas fa-globe"></i> Market Overview
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="analysis-main">
+        <!-- Asset Info Tab -->
+        <div id="asset-info" class="tab-content active">
+            <div class="search-section">
+                <h2>Asset Analysis</h2>
+                <div class="asset-search">
+                    <select id="assetType" class="asset-type-select">
+                        <option value="STOCK">Stocks</option>
+                        <option value="MF">Mutual Funds</option>
+                        <option value="FD">Fixed Deposits</option>
+                        <option value="BOND">Bonds</option>
+                    </select>
+                    <input type="text" id="assetSymbol" placeholder="Enter symbol (e.g., RELIANCE, TCS)" class="asset-input">
+                    <button onclick="analyzeAsset()" class="analyze-btn">
+                        <i class="fas fa-search"></i> Analyze
+                    </button>
+                </div>
+            </div>
+
+            <!-- Asset Details Section -->
+            <div id="assetDetails" class="asset-details" style="display: none;">
+                <!-- Basic Info Card -->
+                <div class="info-card">
+                    <h3>Basic Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="label">Name</span>
+                            <span class="value" id="assetName">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Current Price</span>
+                            <span class="value price" id="currentPrice">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Day Change</span>
+                            <span class="value change" id="dayChange">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">% Change</span>
+                            <span class="value change-percent" id="percentChange">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Volume</span>
+                            <span class="value" id="volume">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Market Cap</span>
+                            <span class="value" id="marketCap">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Price History</h3>
+                        <div class="chart-controls">
+                            <button class="period-btn active" onclick="changePeriod('1D')">1D</button>
+                            <button class="period-btn" onclick="changePeriod('1W')">1W</button>
+                            <button class="period-btn" onclick="changePeriod('1M')">1M</button>
+                            <button class="period-btn" onclick="changePeriod('3M')">3M</button>
+                            <button class="period-btn" onclick="changePeriod('1Y')">1Y</button>
+                            <button class="period-btn" onclick="changePeriod('5Y')">5Y</button>
+                        </div>
+                    </div>
+                    <canvas id="priceChart"></canvas>
+                </div>
+
+                <!-- Financial Metrics -->
+                <div class="metrics-card">
+                    <h3>Financial Metrics</h3>
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <span class="metric-label">P/E Ratio</span>
+                            <span class="metric-value" id="peRatio">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">P/B Ratio</span>
+                            <span class="metric-value" id="pbRatio">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Dividend Yield</span>
+                            <span class="metric-value" id="divYield">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">ROE</span>
+                            <span class="metric-value" id="roe">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Debt/Equity</span>
+                            <span class="metric-value" id="debtEquity">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">EPS</span>
+                            <span class="metric-value" id="eps">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Indicators -->
+                <div class="technical-card">
+                    <h3>Technical Analysis</h3>
+                    <div class="technical-grid">
+                        <div class="indicator">
+                            <span class="indicator-label">RSI (14)</span>
+                            <span class="indicator-value" id="rsi">-</span>
+                            <span class="indicator-signal" id="rsiSignal">-</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">MACD</span>
+                            <span class="indicator-value" id="macd">-</span>
+                            <span class="indicator-signal" id="macdSignal">-</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">Moving Avg (20)</span>
+                            <span class="indicator-value" id="ma20">-</span>
+                            <span class="indicator-signal" id="ma20Signal">-</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">Moving Avg (50)</span>
+                            <span class="indicator-value" id="ma50">-</span>
+                            <span class="indicator-signal" id="ma50Signal">-</span>
+                        </div>
+                    </div>
+                    <div class="recommendation-box">
+                        <h4>Overall Recommendation</h4>
+                        <span class="recommendation" id="overallRecommendation">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Tab -->
+        <div id="comparison" class="tab-content">
+            <div class="comparison-section">
+                <h2>Compare Assets</h2>
+                <div class="comparison-inputs">
+                    <div class="asset-input-group">
+                        <label>Asset 1</label>
+                        <select id="asset1Type" class="asset-type-select">
+                            <option value="STOCK">Stock</option>
+                            <option value="MF">Mutual Fund</option>
+                            <option value="FD">Fixed Deposit</option>
+                        </select>
+                        <input type="text" id="asset1Symbol" placeholder="Symbol (e.g., RELIANCE)" class="asset-input">
+                    </div>
+                    <div class="vs-divider">VS</div>
+                    <div class="asset-input-group">
+                        <label>Asset 2</label>
+                        <select id="asset2Type" class="asset-type-select">
+                            <option value="STOCK">Stock</option>
+                            <option value="MF">Mutual Fund</option>
+                            <option value="FD">Fixed Deposit</option>
+                        </select>
+                        <input type="text" id="asset2Symbol" placeholder="Symbol (e.g., TCS)" class="asset-input">
+                    </div>
+                    <button onclick="compareAssets()" class="compare-btn">
+                        <i class="fas fa-balance-scale"></i> Compare
+                    </button>
+                </div>
+            </div>
+
+            <!-- Comparison Results -->
+            <div id="comparisonResults" class="comparison-results" style="display: none;">
+                <div class="comparison-grid">
+                    <!-- Asset 1 Card -->
+                    <div class="comparison-card asset1">
+                        <h3 id="asset1Name">Asset 1</h3>
+                        <div class="comparison-metrics">
+                            <div class="comp-metric">
+                                <span class="label">Current Price</span>
+                                <span class="value" id="asset1Price">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">1Y Return</span>
+                                <span class="value" id="asset1Return">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">Risk Level</span>
+                                <span class="value" id="asset1Risk">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">Liquidity</span>
+                                <span class="value" id="asset1Liquidity">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Chart -->
+                    <div class="comparison-chart-card">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+
+                    <!-- Asset 2 Card -->
+                    <div class="comparison-card asset2">
+                        <h3 id="asset2Name">Asset 2</h3>
+                        <div class="comparison-metrics">
+                            <div class="comp-metric">
+                                <span class="label">Current Price</span>
+                                <span class="value" id="asset2Price">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">1Y Return</span>
+                                <span class="value" id="asset2Return">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">Risk Level</span>
+                                <span class="value" id="asset2Risk">-</span>
+                            </div>
+                            <div class="comp-metric">
+                                <span class="label">Liquidity</span>
+                                <span class="value" id="asset2Liquidity">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Summary -->
+                <div class="comparison-summary">
+                    <h3>Analysis Summary</h3>
+                    <div class="summary-content" id="comparisonSummary">
+                        <!-- Dynamic summary will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Overview Tab -->
+        <div id="market-overview" class="tab-content">
+            <div class="market-overview-section">
+                <h2>Market Overview</h2>
+                
+                <!-- Market Indices -->
+                <div class="indices-grid">
+                    <div class="index-card">
+                        <h4>NIFTY 50</h4>
+                        <div class="index-value" id="nifty50Value">18,250.32</div>
+                        <div class="index-change positive">+125.45 (+0.69%)</div>
+                    </div>
+                    <div class="index-card">
+                        <h4>SENSEX</h4>
+                        <div class="index-value" id="sensexValue">61,750.60</div>
+                        <div class="index-change positive">+380.21 (+0.62%)</div>
+                    </div>
+                    <div class="index-card">
+                        <h4>BANK NIFTY</h4>
+                        <div class="index-value" id="bankNiftyValue">43,850.15</div>
+                        <div class="index-change negative">-85.30 (-0.19%)</div>
+                    </div>
+                </div>
+
+                <!-- Top Gainers & Losers -->
+                <div class="movers-section">
+                    <div class="movers-card">
+                        <h3>Top Gainers</h3>
+                        <div class="movers-list" id="topGainers">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="movers-card">
+                        <h3>Top Losers</h3>
+                        <div class="movers-list" id="topLosers">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sector Performance -->
+                <div class="sector-performance">
+                    <h3>Sector Performance</h3>
+                    <canvas id="sectorChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Analyzing...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/analysis.js"></script>
+</body>
+</html>

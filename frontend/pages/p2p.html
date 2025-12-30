@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Lending - Trading Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/p2p.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h2>TradePro</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="trading.html"><i class="fas fa-exchange-alt"></i><span>Trading</span></a></li>
+                <li><a href="portfolio.html"><i class="fas fa-briefcase"></i><span>Portfolio</span></a></li>
+                <li><a href="analysis.html"><i class="fas fa-chart-bar"></i><span>Analysis</span></a></li>
+                <li><a href="transactions.html"><i class="fas fa-history"></i><span>Transactions</span></a></li>
+                <li><a href="watchlist.html"><i class="fas fa-star"></i><span>Watchlist</span></a></li>
+                <li class="active"><a href="p2p.html"><i class="fas fa-users"></i><span>P2P Lending</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search loans..." onkeyup="searchLoans()">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/40" alt="User" id="userAvatar">
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- P2P Content -->
+        <div class="content-area">
+            <div class="page-header">
+                <h1>P2P Lending Platform</h1>
+                <div class="p2p-actions">
+                    <button class="btn-primary" onclick="showBorrowModal()">
+                        <i class="fas fa-hand-holding-usd"></i> Request Loan
+                    </button>
+                    <button class="btn-success" onclick="showLendModal()">
+                        <i class="fas fa-coins"></i> Lend Money
+                    </button>
+                </div>
+            </div>
+
+            <!-- P2P Statistics -->
+            <div class="p2p-stats">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Lent</p>
+                        <h3 class="stat-value" id="totalLent">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Borrowed</p>
+                        <h3 class="stat-value" id="totalBorrowed">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Interest Earned</p>
+                        <h3 class="stat-value" id="interestEarned">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-content">
+                        <p class="stat-label">Active Loans</p>
+                        <h3 class="stat-value" id="activeLoans">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- P2P Tabs -->
+            <div class="p2p-tabs">
+                <button class="tab-btn active" onclick="switchP2PTab('marketplace')">Loan Marketplace</button>
+                <button class="tab-btn" onclick="switchP2PTab('my-loans')">My Loans</button>
+                <button class="tab-btn" onclick="switchP2PTab('my-borrowings')">My Borrowings</button>
+                <button class="tab-btn" onclick="switchP2PTab('history')">History</button>
+            </div>
+
+            <!-- Marketplace Tab -->
+            <div id="marketplace-tab" class="tab-content active">
+                <div class="loan-filters">
+                    <select id="amountFilter" onchange="filterLoans()">
+                        <option value="all">All Amounts</option>
+                        <option value="0-10000">₹0 - ₹10,000</option>
+                        <option value="10000-50000">₹10,000 - ₹50,000</option>
+                        <option value="50000-100000">₹50,000 - ₹1,00,000</option>
+                        <option value="100000+">₹1,00,000+</option>
+                    </select>
+                    <select id="interestFilter" onchange="filterLoans()">
+                        <option value="all">All Interest Rates</option>
+                        <option value="0-5">0% - 5%</option>
+                        <option value="5-10">5% - 10%</option>
+                        <option value="10-15">10% - 15%</option>
+                        <option value="15+">15%+</option>
+                    </select>
+                    <select id="durationFilter" onchange="filterLoans()">
+                        <option value="all">All Durations</option>
+                        <option value="0-3">0-3 months</option>
+                        <option value="3-6">3-6 months</option>
+                        <option value="6-12">6-12 months</option>
+                        <option value="12+">12+ months</option>
+                    </select>
+                    <select id="riskFilter" onchange="filterLoans()">
+                        <option value="all">All Risk Levels</option>
+                        <option value="low">Low Risk</option>
+                        <option value="medium">Medium Risk</option>
+                        <option value="high">High Risk</option>
+                    </select>
+                </div>
+
+                <div class="loans-grid" id="loansGrid">
+                    <!-- Loan cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- My Loans Tab -->
+            <div id="my-loans-tab" class="tab-content">
+                <div class="loans-table-container">
+                    <table class="loans-table">
+                        <thead>
+                            <tr>
+                                <th>Borrower</th>
+                                <th>Amount</th>
+                                <th>Interest Rate</th>
+                                <th>Duration</th>
+                                <th>EMI</th>
+                                <th>Status</th>
+                                <th>Next Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myLoansTableBody">
+                            <tr>
+                                <td colspan="8" class="no-data">No active loans</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Borrowings Tab -->
+            <div id="my-borrowings-tab" class="tab-content">
+                <div class="loans-table-container">
+                    <table class="loans-table">
+                        <thead>
+                            <tr>
+                                <th>Lender</th>
+                                <th>Amount</th>
+                                <th>Interest Rate</th>
+                                <th>Duration</th>
+                                <th>EMI</th>
+                                <th>Status</th>
+                                <th>Next Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myBorrowingsTableBody">
+                            <tr>
+                                <td colspan="8" class="no-data">No active borrowings</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history-tab" class="tab-content">
+                <div class="history-table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Party</th>
+                                <th>Amount</th>
+                                <th>Interest</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="7" class="no-data">No history available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrow Modal -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBorrowModal()">&times;</span>
+            <h2>Request a Loan</h2>
+            <form id="borrowForm">
+                <div class="form-group">
+                    <label>Loan Amount (₹)</label>
+                    <input type="number" id="loanAmount" min="1000" required>
+                </div>
+                <div class="form-group">
+                    <label>Purpose</label>
+                    <select id="loanPurpose" required>
+                        <option value="">Select purpose</option>
+                        <option value="business">Business</option>
+                        <option value="personal">Personal</option>
+                        <option value="education">Education</option>
+                        <option value="medical">Medical</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Duration (months)</label>
+                    <input type="number" id="loanDuration" min="1" max="60" required>
+                </div>
+                <div class="form-group">
+                    <label>Proposed Interest Rate (%)</label>
+                    <input type="number" id="proposedRate" min="1" max="30" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="loanDescription" rows="4" required></textarea>
+                </div>
+                <div class="emi-calculator">
+                    <p>Estimated EMI: ₹<span id="estimatedEMI">0.00</span></p>
+                </div>
+                <button type="submit" class="btn-primary">Submit Loan Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lend Modal -->
+    <div id="lendModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLendModal()">&times;</span>
+            <h2>Lend Money</h2>
+            <div id="loanDetails">
+                <!-- Loan details will be populated here -->
+            </div>
+            <form id="lendForm">
+                <div class="form-group">
+                    <label>Amount to Lend (₹)</label>
+                    <input type="number" id="lendAmount" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Interest Rate (%)</label>
+                    <input type="number" id="confirmRate" readonly>
+                </div>
+                <button type="submit" class="btn-success">Confirm and Lend</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/page_fixes.js"></script>
+    <script src="../js/p2p.js"></script>
+</body>
+</html>

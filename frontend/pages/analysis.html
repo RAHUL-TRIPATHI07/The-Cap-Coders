@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - Trading Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/analysis.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar (aligned with Trading/Dashboard) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradePro</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+            <a href="trading.html" class="nav-item"><i class="fas fa-exchange-alt"></i><span>Trading</span></a>
+            <a href="portfolio.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Portfolio</span></a>
+            <a href="analysis.html" class="nav-item active"><i class="fas fa-chart-bar"></i><span>Analysis</span></a>
+            <a href="transactions.html" class="nav-item"><i class="fas fa-history"></i><span>Transactions</span></a>
+            <a href="watchlist.html" class="nav-item"><i class="fas fa-star"></i><span>Watchlist</span></a>
+            <a href="p2p.html" class="nav-item"><i class="fas fa-handshake"></i><span>P2P Lending</span></a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="stockSearch" placeholder="Search stocks for analysis..." onkeyup="searchStocks()">
+            </div>
+            <div class="topbar-right">
+                <div class="balance-display">
+                    <span>Balance:</span>
+                    <strong id="accountBalance">₹0</strong>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="userName">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Content -->
+        <div class="content-area">
+            <div class="page-header">
+                <h1>Market Analysis</h1>
+                <div class="analysis-tools">
+                    <button class="tool-btn active" onclick="switchAnalysisTool('technical')">
+                        <i class="fas fa-chart-line"></i> Technical
+                    </button>
+                    <button class="tool-btn" onclick="switchAnalysisTool('fundamental')">
+                        <i class="fas fa-balance-scale"></i> Fundamental
+                    </button>
+                    <button class="tool-btn" onclick="switchAnalysisTool('comparison')">
+                        <i class="fas fa-exchange-alt"></i> Comparison
+                    </button>
+                    <button class="tool-btn" onclick="switchAnalysisTool('screener')">
+                        <i class="fas fa-filter"></i> Screener
+                    </button>
+                </div>
+            </div>
+
+            <!-- Technical Analysis Section -->
+            <div id="technical-analysis" class="analysis-section active">
+                <div class="stock-selector">
+                    <select id="stockSelect" onchange="loadStockAnalysis()">
+                        <option value="">Select a stock</option>
+                        <option value="RELIANCE">Reliance Industries</option>
+                        <option value="TCS">TCS</option>
+                        <option value="INFY">Infosys</option>
+                        <option value="HDFCBANK">HDFC Bank</option>
+                        <option value="WIPRO">Wipro</option>
+                    </select>
+                    <div class="time-frame">
+                        <button class="time-btn" onclick="changeTimeFrame('1D')">1D</button>
+                        <button class="time-btn" onclick="changeTimeFrame('1W')">1W</button>
+                        <button class="time-btn active" onclick="changeTimeFrame('1M')">1M</button>
+                        <button class="time-btn" onclick="changeTimeFrame('3M')">3M</button>
+                        <button class="time-btn" onclick="changeTimeFrame('6M')">6M</button>
+                        <button class="time-btn" onclick="changeTimeFrame('1Y')">1Y</button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="technicalChart"></canvas>
+                </div>
+
+                <div class="indicators-grid">
+                    <div class="indicator-card">
+                        <h4>RSI (14)</h4>
+                        <div class="indicator-value" id="rsi">--</div>
+                        <div class="indicator-signal" id="rsi-signal">--</div>
+                    </div>
+                    <div class="indicator-card">
+                        <h4>MACD</h4>
+                        <div class="indicator-value" id="macd">--</div>
+                        <div class="indicator-signal" id="macd-signal">--</div>
+                    </div>
+                    <div class="indicator-card">
+                        <h4>Moving Average (50)</h4>
+                        <div class="indicator-value" id="ma50">--</div>
+                        <div class="indicator-signal" id="ma50-signal">--</div>
+                    </div>
+                    <div class="indicator-card">
+                        <h4>Bollinger Bands</h4>
+                        <div class="indicator-value" id="bb">--</div>
+                        <div class="indicator-signal" id="bb-signal">--</div>
+                    </div>
+                    <div class="indicator-card">
+                        <h4>Volume</h4>
+                        <div class="indicator-value" id="volume">--</div>
+                        <div class="indicator-signal" id="volume-signal">--</div>
+                    </div>
+                    <div class="indicator-card">
+                        <h4>Support/Resistance</h4>
+                        <div class="indicator-value" id="sr">--</div>
+                        <div class="indicator-signal" id="sr-signal">--</div>
+                    </div>
+                </div>
+
+                <div class="analysis-summary">
+                    <h3>Technical Analysis Summary</h3>
+                    <div class="summary-content" id="technicalSummary">
+                        <p>Select a stock to view technical analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fundamental Analysis Section -->
+            <div id="fundamental-analysis" class="analysis-section">
+                <div class="fundamental-header">
+                    <select id="fundamentalStock" onchange="loadFundamentalData()">
+                        <option value="">Select a stock</option>
+                        <option value="RELIANCE">Reliance Industries</option>
+                        <option value="TCS">TCS</option>
+                        <option value="INFY">Infosys</option>
+                        <option value="HDFCBANK">HDFC Bank</option>
+                    </select>
+                </div>
+
+                <div class="fundamental-metrics">
+                    <div class="metric-section">
+                        <h3>Valuation Metrics</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">P/E Ratio</span>
+                                <span class="metric-value" id="pe-ratio">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">P/B Ratio</span>
+                                <span class="metric-value" id="pb-ratio">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">EPS</span>
+                                <span class="metric-value" id="eps">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Market Cap</span>
+                                <span class="metric-value" id="market-cap">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-section">
+                        <h3>Financial Health</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">ROE</span>
+                                <span class="metric-value" id="roe">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">ROA</span>
+                                <span class="metric-value" id="roa">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Debt/Equity</span>
+                                <span class="metric-value" id="debt-equity">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Current Ratio</span>
+                                <span class="metric-value" id="current-ratio">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-section">
+                        <h3>Growth Metrics</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">Revenue Growth</span>
+                                <span class="metric-value" id="revenue-growth">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Profit Growth</span>
+                                <span class="metric-value" id="profit-growth">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Dividend Yield</span>
+                                <span class="metric-value" id="dividend-yield">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Payout Ratio</span>
+                                <span class="metric-value" id="payout-ratio">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="financial-charts">
+                    <div class="chart-box">
+                        <h4>Revenue & Profit Trend</h4>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h4>Quarterly Performance</h4>
+                        <canvas id="quarterlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Comparison Section -->
+            <div id="comparison-analysis" class="analysis-section">
+                <div class="comparison-header">
+                    <h3>Compare Stocks</h3>
+                    <div class="stock-selectors">
+                        <select id="compareStock1" onchange="updateComparison()">
+                            <option value="">Select first stock</option>
+                            <option value="RELIANCE">Reliance Industries</option>
+                            <option value="TCS">TCS</option>
+                            <option value="INFY">Infosys</option>
+                        </select>
+                        <span class="vs">VS</span>
+                        <select id="compareStock2" onchange="updateComparison()">
+                            <option value="">Select second stock</option>
+                            <option value="HDFCBANK">HDFC Bank</option>
+                            <option value="WIPRO">Wipro</option>
+                            <option value="ITC">ITC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="comparison-chart">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th id="stock1Name">Stock 1</th>
+                                <th id="stock2Name">Stock 2</th>
+                                <th>Better</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody">
+                            <tr>
+                                <td colspan="4" class="no-data">Select stocks to compare</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stock Screener Section -->
+            <div id="screener-analysis" class="analysis-section">
+                <div class="screener-filters">
+                    <h3>Stock Screener</h3>
+                    <div class="filter-grid">
+                        <div class="filter-item">
+                            <label>Market Cap</label>
+                            <select id="marketCapFilter">
+                                <option value="all">All</option>
+                                <option value="large">Large Cap (>20,000 Cr)</option>
+                                <option value="mid">Mid Cap (5,000-20,000 Cr)</option>
+                                <option value="small">Small Cap (<5,000 Cr)</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>P/E Ratio</label>
+                            <input type="number" id="peMin" placeholder="Min">
+                            <input type="number" id="peMax" placeholder="Max">
+                        </div>
+                        <div class="filter-item">
+                            <label>Dividend Yield (%)</label>
+                            <input type="number" id="divYieldMin" placeholder="Min">
+                        </div>
+                        <div class="filter-item">
+                            <label>ROE (%)</label>
+                            <input type="number" id="roeMin" placeholder="Min">
+                        </div>
+                        <div class="filter-item">
+                            <label>Sector</label>
+                            <select id="sectorFilter">
+                                <option value="all">All Sectors</option>
+                                <option value="it">IT</option>
+                                <option value="banking">Banking</option>
+                                <option value="pharma">Pharma</option>
+                                <option value="auto">Auto</option>
+                                <option value="fmcg">FMCG</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" onclick="runScreener()">Run Screener</button>
+                    </div>
+                </div>
+
+                <div class="screener-results">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Market Cap</th>
+                                <th>P/E</th>
+                                <th>ROE</th>
+                                <th>Div Yield</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="screenerResults">
+                            <tr>
+                                <td colspan="8" class="no-data">Configure filters and run screener</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Market Insights -->
+            <div class="market-insights">
+                <h3>Market Insights & Recommendations</h3>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h4>Top Gainers Today</h4>
+                        </div>
+                        <ul id="topGainers" class="insight-list">
+                            <li>Loading...</li>
+                        </ul>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h4>Top Losers Today</h4>
+                        </div>
+                        <ul id="topLosers" class="insight-list">
+                            <li>Loading...</li>
+                        </ul>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <i class="fas fa-star"></i>
+                            <h4>Analyst Recommendations</h4>
+                        </div>
+                        <ul id="recommendations" class="insight-list">
+                            <li>Loading...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading overlay and toast -->
+    <div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div></div>
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/analysis.js"></script>
+</body>
+</html>
